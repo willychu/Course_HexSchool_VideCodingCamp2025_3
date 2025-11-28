@@ -68,7 +68,7 @@
             margin-bottom: 6px
         }
 
-        #amount {
+        input[type=number] {
             width: 100%;
             padding: 10px;
             border-radius: 10px;
@@ -196,7 +196,7 @@
 
             <div class="section">
                 <label for="amount">輸入金額</label>
-                <input id="amount" type="text" inputmode="decimal" pattern="[0-9]*\.?[0-9]*" value="100" />
+                <input id="amount" type="number" min="0" step="any" value="100" />
                 <div class="small" style="margin-top:6px">變更數值會自動計算（預設顯示兩位小數）</div>
             </div>
 
