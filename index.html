@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>匯率轉換</title>
+    <link rel="icon" type="image/png" href="./icon.png">
+    <link rel="apple-touch-icon" href="./icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icon.png">
+    <style>
+        :root {
+            --bg: #f6f8fb;
+            --card: #ffffff;
+            --muted: #556071;
+            --accent: #2563eb;
+            --muted-2: #7b8794;
+            --radius: 12px;
+            --maxw: 720px;
+            --glass: rgba(0, 0, 0, 0.03);
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans TC', 'Helvetica Neue', Arial;
+            background: var(--bg);
+            color: #0b1220
+        }
+
+        .wrap {
+            max-width: var(--maxw);
+            margin: 28px auto;
+            padding: 18px
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 18px;
+            box-shadow: 0 6px 20px rgba(16, 24, 40, 0.06);
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        header h1 {
+            font-size: 18px;
+            margin: 0
+        }
+
+        .section {
+            margin-bottom: 16px
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px
+        }
+
+        input[type=number] {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--glass);
+            background: transparent;
+            color: inherit;
+            font-size: 16px
+        }
+
+        .currency-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px
+        }
+
+        .cur-btn {
+            padding: 10px 0;
+            border-radius: 10px;
+            border: 1px solid rgba(14, 20, 30, 0.04);
+            background: #f8fafc;
+            color: var(--muted);
+            cursor: pointer;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.15s ease;
+        }
+
+        .cur-btn.active {
+            background: linear-gradient(90deg, var(--accent), #7c3aed);
+            color: white;
+            border: none;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.12)
+        }
+
+        .dir-row {
+            display: flex;
+            gap: 8px
+        }
+
+        .dir-btn {
+            flex: 1;
+            padding: 8px 0;
+            border-radius: 8px;
+            border: 1px solid var(--glass);
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font-weight: 600
+        }
+
+        .dir-btn.active {
+            background: var(--accent);
+            color: white;
+            border: none
+        }
+
+        .result {
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 12px;
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(16, 24, 40, 0.03)
+        }
+
+        .result .left {
+            font-size: 14px;
+            color: var(--muted-2)
+        }
+
+        .result .right {
+            font-size: 20px;
+            font-weight: 800
+        }
+
+        .small {
+            font-size: 12px;
+            color: var(--muted-2)
+        }
+
+        .footer {
+            margin-top: 12px;
+            color: var(--muted-2);
+            font-size: 12px
+        }
+
+        .loading {
+            opacity: 0.8
+        }
+
+        .error {
+            color: #b91c1c
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="card" role="main">
+            <header>
+                <h1>匯率轉換</h1>
+            </header>
+
+            <div class="section">
+                <label>選擇幣別</label>
+                <div class="currency-grid" id="currencyRow">
+                    <button class="cur-btn" data-cur="jpy">JPY 日圓</button>
+                    <button class="cur-btn" data-cur="usd">USD 美元</button>
+                    <button class="cur-btn" data-cur="krw">KRW 韓元</button>
+                    <button class="cur-btn" data-cur="hkd">HKD 港幣</button>
+                    <button class="cur-btn" data-cur="cny">CNY 人民幣</button>
+                    <button class="cur-btn" data-cur="myr">MYR 馬幣</button>
+                </div>
+            </div>
+
+            <div class="section">
+                <label>轉換方向</label>
+                <div class="dir-row">
+                    <button class="dir-btn" id="dir-twd">TWD → 外幣</button>
+                    <button class="dir-btn" id="dir-foreign">外幣 → TWD</button>
+                </div>
+            </div>
+
+            <div class="section">
+                <label for="amount">輸入金額</label>
+                <input id="amount" type="number" min="0" step="any" value="100" />
+                <div class="small" style="margin-top:6px">變更數值會自動計算（預設顯示兩位小數）</div>
+            </div>
+
+            <div class="section">
+                <div id="rate-info" class="small">尚未載入匯率</div>
+            </div>
+
+            <div class="result" id="resultBox">
+                <div class="left" id="rateText">-</div>
+                <div class="right" id="result">-</div>
+            </div>
+
+            <div class="footer">
+                <div class="small" style="margin-bottom:4px">系統會將匯率暫存於 sessionStorage 以降低 API 呼叫頻率，並使用 localStorage 儲存使用者選擇與輸入金額。</div>
+                <div class="small" style="margin-top:2px">資料來源：<a href="https://github.com/fawazahmed0/exchange-api" target="_blank">Free Currency Exchange Rates API</a></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_MAP = {
+            jpy: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/jpy.min.json',
+            usd: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json',
+            krw: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/krw.min.json',
+            hkd: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/hkd.min.json',
+            cny: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/cny.min.json',
+            myr: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/myr.min.json',
+            twd: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/twd.min.json'
+        };
+
+        const LS_KEY = 'currency_converter_settings_v1';
+        const curButtons = Array.from(document.querySelectorAll('.cur-btn'));
+        const dirTwdBtn = document.getElementById('dir-twd');
+        const dirForeignBtn = document.getElementById('dir-foreign');
+        const amountEl = document.getElementById('amount');
+        const rateInfo = document.getElementById('rate-info');
+        const resultEl = document.getElementById('result');
+        const rateText = document.getElementById('rateText');
+
+        let selected = 'jpy';
+        let direction = 'twd-to-foreign';
+
+        function loadSettings() {
+            try {
+                const raw = localStorage.getItem(LS_KEY);
+                if (!raw) return;
+                const obj = JSON.parse(raw);
+                if (obj.selected) selected = obj.selected;
+                if (obj.direction) direction = obj.direction;
+                if (obj.amount != null) amountEl.value = obj.amount;
+            } catch (e) { console.warn('讀取 localStorage 失敗', e) }
+        }
+
+        function saveSettings() {
+            try { localStorage.setItem(LS_KEY, JSON.stringify({ selected, direction, amount: amountEl.value })); }
+            catch (e) { console.warn('寫入 localStorage 失敗', e); }
+        }
+
+        function refreshUI() {
+            curButtons.forEach(b => b.classList.remove('active'));
+            curButtons.find(b => b.dataset.cur === selected)?.classList.add('active');
+            dirTwdBtn.classList.toggle('active', direction === 'twd-to-foreign');
+            dirForeignBtn.classList.toggle('active', direction === 'foreign-to-twd');
+        }
+
+        curButtons.forEach(b => b.addEventListener('click', () => { selected = b.dataset.cur; refreshUI(); saveSettings(); compute(); }));
+        dirTwdBtn.addEventListener('click', () => { direction = 'twd-to-foreign'; refreshUI(); saveSettings(); compute(); });
+        dirForeignBtn.addEventListener('click', () => { direction = 'foreign-to-twd'; refreshUI(); saveSettings(); compute(); });
+
+        amountEl.addEventListener('keypress', e => { if (!/[0-9.]/.test(e.key)) e.preventDefault(); });
+        amountEl.addEventListener('input', () => { saveSettings(); compute(); });
+
+        async function fetchRateFor(cur, dir) {
+            const cacheKey = dir === 'twd-to-foreign' ? `rates_cache_twd_to_${cur}` : `rates_cache_${cur}_to_twd`;
+            const cached = sessionStorage.getItem(cacheKey);
+            if (cached) {
+                const obj = JSON.parse(cached);
+                if (Date.now() - obj._ts < 10 * 60 * 1000) { rateInfo.textContent = '更新於: ' + (obj.payload.date || '未知'); return obj.payload; }
+            }
+            rateInfo.textContent = '載入中...';
+            rateInfo.classList.add('loading');
+            const url = dir === 'twd-to-foreign' ? API_MAP.twd : API_MAP[cur];
+            const res = await fetch(url, { cache: 'no-cache' });
+            if (!res.ok) throw new Error('網路錯誤: ' + res.status);
+            const json = await res.json();
+            sessionStorage.setItem(cacheKey, JSON.stringify({ _ts: Date.now(), payload: json }));
+            rateInfo.textContent = '更新於: ' + (json.date || '未知');
+            rateInfo.classList.remove('loading');
+            return json;
+        }
+
+        function fmt(n) { return Number.parseFloat(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+        function parseRate(payload, cur, dir) {
+            if (!payload || typeof payload !== 'object') return null;
+            if (dir === 'twd-to-foreign') { const twdObj = payload.twd || payload.TWD; return twdObj?.[cur] ?? twdObj?.[cur.toUpperCase()] ?? null; }
+            const curObj = payload[cur] || payload[cur.toUpperCase()];
+            if (curObj && typeof curObj === 'object') { return curObj.twd ?? curObj.TWD ?? null; }
+            return payload.twd ?? payload.TWD ?? payload.rates?.twd ?? payload.rates?.[cur] ?? null;
+        }
+
+        async function compute() {
+            const amt = parseFloat(amountEl.value || 0);
+            if (isNaN(amt)) { resultEl.textContent = '-'; rateText.textContent = '-'; return; }
+            try {
+                const payload = await fetchRateFor(selected, direction);
+                const rate = parseRate(payload, selected, direction);
+                if (rate == null) { resultEl.textContent = '解析失敗'; rateText.textContent = '-'; return; }
+                if (direction === 'twd-to-foreign') {
+                    const out = amt * rate;
+                    resultEl.textContent = fmt(out) + ' ' + selected.toUpperCase();
+                    rateText.textContent = `1 TWD = ${fmt(rate)} ${selected.toUpperCase()}`;
+                } else {
+                    const out = amt * rate;
+                    resultEl.textContent = fmt(out) + ' TWD';
+                    rateText.textContent = `1 ${selected.toUpperCase()} = ${fmt(rate)} TWD`;
+                }
+            } catch (err) { console.error(err); resultEl.textContent = '載入失敗'; rateText.textContent = '-'; }
+        }
+
+        (function init() { loadSettings(); refreshUI(); if (!curButtons.some(b => b.classList.contains('active'))) { const b = curButtons[0]; if (b) { b.classList.add('active'); selected = b.dataset.cur; } } compute(); })();
+    </script>
+</body>
+
+</html>
